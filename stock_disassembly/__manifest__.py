@@ -17,7 +17,7 @@ Stock Disassembly
   the locations (valued internal locations vs. the clearing "Disassembly" location).
 * Reversal of a done disassembly (moves + entries), full chatter tracking, multi-company.
 """,
-    'author': 'Karam Abou Zeina - Zeina for Financial Technology',
+    'author': 'Karam Abou Zeina ',
     'maintainer': 'Zeina for Financial Technology',
     'support': 'info@z-fin.tech',
     'website': 'https://z-fin.tech',

@@ -1,0 +1,81 @@
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h2 class="oe_slogan" style="color:#714B67;">Stock Disassembly (Cost-Controlled)</h2>
+    <h3 class="oe_slogan">Turn a stocked product back into its components with exact, balanced cost transfer.</h3>
+    <p class="oe_mt16 text-center">
+      Built for <b>Odoo 20</b>. Disassemble any AVCO or FIFO product using its Bill of Materials (BoM)
+      so the total value of received components always equals the exact value of the disassembled product.
+    </p>
+  </div>
+</section>
+
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Key Features</h3>
+    <ul>
+      <li><b>Dedicated Disassembly Document</b>: Found under <i>Inventory &rarr; Operations &rarr; Disassembly</i>.</li>
+      <li><b>BoM Cost Weights</b>: Set a reference cost weight on each BoM line to control how the product's cost is divided across components.</li>
+      <li><b>Zero Valuation Gap</b>: Value Out always equals Value In &mdash; rounding differences are automatically placed on the last line so no gain or loss is created.</li>
+      <li><b>Flexible Draft Editing</b>: Adjust allocated component costs manually before confirming, or recalculate anytime with <i>Distribute Cost</i> and <i>Reload from BoM</i>.</li>
+      <li><b>Standard Stock Moves &amp; Accounting</b>: Uses Odoo's built-in valuation engine with an optional <i>Create Journal Entries</i> toggle.</li>
+      <li><b>Safe Reversal</b>: Inventory Managers can reverse a completed disassembly cleanly (both stock moves and accounting entries).</li>
+      <li><b>Full Traceability</b>: Lot/serial tracking, negative-stock prevention, multi-company support, chatter logs, and retroactive valuation replay support.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="oe_container">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">How It Works</h3>
+
+    <h4>1. Access Disassembly in Inventory</h4>
+    <p>Open <b>Inventory &rarr; Operations &rarr; Disassembly</b> to create and manage disassembly orders.</p>
+    <div class="oe_demo oe_picture oe_screenshot">
+      <img src="01_disassembly_menu.png" alt="Disassembly Menu in Inventory"/>
+    </div>
+
+    <h4 class="oe_mt32">2. Set Cost Weights on the Bill of Materials</h4>
+    <p>
+      In <b>Manufacturing &rarr; Products &rarr; Bills of Materials</b>, set the reference cost on each component line.
+      These values act as weights to split the disassembled product's actual stock cost across its parts.
+    </p>
+    <div class="oe_demo oe_picture oe_screenshot">
+      <img src="02_bom_reference_cost.png" alt="BoM Disassembly Reference Cost"/>
+    </div>
+
+    <h4 class="oe_mt32">3. Review Cost Allocation &amp; Confirm</h4>
+    <p>
+      Choose the product, quantity, source location, and destination location. Review each component's
+      <b>Ref. Unit Cost</b>, <b>Allocated Cost</b>, <b>Unit Cost</b>, and <b>Cost %</b>, then click <b>Confirm Disassembly</b>.
+    </p>
+    <div class="oe_demo oe_picture oe_screenshot">
+      <img src="03_disassembly_form.png" alt="Disassembly Order Form"/>
+    </div>
+
+    <h4 class="oe_mt32">4. Inspect Stock Moves &amp; Accounting</h4>
+    <p>
+      Use the <b>Stock Moves</b> and <b>Journal Entries</b> smart buttons to verify that the outgoing product value
+      matches the incoming component values with zero gap.
+    </p>
+    <div class="oe_demo oe_picture oe_screenshot">
+      <img src="04_stock_moves.png" alt="Disassembly Stock Moves"/>
+    </div>
+  </div>
+</section>
+
+<section class="oe_container oe_dark">
+  <div class="oe_row oe_spaced">
+    <h3 class="oe_slogan">Requirements &amp; Support</h3>
+    <ul>
+      <li><b>Odoo Version</b>: Odoo 20</li>
+      <li><b>Required Apps</b>: Inventory, Manufacturing (BoM), and Accounting (<code>mrp_account</code>, <code>mail</code>)</li>
+      <li><b>Costing Method</b>: Storable products with <b>AVCO</b> or <b>FIFO</b> costing (Standard price is refused)</li>
+      <li><b>License</b>: LGPL-3</li>
+    </ul>
+    <p>
+      <b>Author</b>: Karam Abou Zeina &mdash; Zeina for Financial Technology<br/>
+      <b>Website</b>: <a href="https://z-fin.tech">https://z-fin.tech</a><br/>
+      <b>Email</b>: <a href="mailto:info@z-fin.tech">info@z-fin.tech</a>
+    </p>
+  </div>
+</section>

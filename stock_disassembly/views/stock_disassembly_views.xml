@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_disassembly_view_list" model="ir.ui.view">
+        <field name="name">stock.disassembly.list</field>
+        <field name="model">stock.disassembly</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('cancel', 'reversed')"
+                  decoration-danger="valuation_gap != 0" sample="1">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="product_qty"/>
+                <field name="location_id" optional="show"/>
+                <field name="location_dest_id" optional="show"/>
+                <field name="source_value" sum="Total" optional="show"/>
+                <field name="components_value" sum="Total" optional="show"/>
+                <field name="valuation_gap" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'" decoration-info="state == 'draft'"
+                       decoration-warning="state == 'reversed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="stock_disassembly_view_form" model="ir.ui.view">
+        <field name="name">stock.disassembly.form</field>
+        <field name="model">stock.disassembly</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm Disassembly" type="object"
+                            class="btn-primary" invisible="state != 'draft'"
+                            confirm="The stock moves and journal entries will be created."/>
+                    <button name="action_distribute" string="Distribute Cost" type="object"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reload_bom" string="Reload from BoM" type="object"
+                            invisible="state != 'draft' or not bom_id"/>
+                    <button name="action_reverse" string="Reverse" type="object"
+                            invisible="state != 'done'" groups="stock.group_stock_manager"
+                            confirm="The components will leave stock and the product will return to stock."/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state != 'draft'"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button"
+                                icon="fa-exchange" string="Stock Moves" invisible="state in ('draft', 'cancel')"/>
+                        <button name="action_view_journal_entries" type="object" class="oe_stat_button"
+                                icon="fa-book" string="Journal Entries"
+                                invisible="state in ('draft', 'cancel') or not create_journal_entries"
+                                groups="account.group_account_readonly"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group name="product">
+                            <field name="is_multi_company" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   invisible="not is_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="product_tmpl_id" invisible="1"/>
+                            <field name="tracking" invisible="1"/>
+                            <field name="product_id" readonly="state != 'draft'"/>
+                            <field name="bom_id" readonly="state != 'draft'"/>
+                            <label for="product_qty"/>
+                            <div class="o_row">
+                                <field name="product_qty" readonly="state != 'draft'"/>
+                                <field name="uom_id"/>
+                            </div>
+                            <field name="lot_id" readonly="state != 'draft'"
+                                   invisible="not tracking" required="tracking"
+                                   context="{'default_product_id': product_id, 'default_company_id': company_id}"/>
+                        </group>
+                        <group name="locations">
+                            <field name="date"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                            <field name="location_dest_id" readonly="state != 'draft'"/>
+                            <field name="user_id"/>
+                            <field name="create_journal_entries" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Components" name="components">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="tracking" column_invisible="True"/>
+                                    <field name="product_id"/>
+                                    <field name="bom_line_id" column_invisible="True"/>
+                                    <field name="expected_quantity" optional="show"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id" optional="show"/>
+                                    <field name="lot_id" optional="show"
+                                           column_invisible="parent.state != 'draft' and not context.get('show_lot')"
+                                           readonly="not tracking" required="tracking"
+                                           context="{'default_product_id': product_id, 'default_company_id': parent.company_id}"/>
+                                    <field name="reference_cost" optional="show"/>
+                                    <field name="cost" sum="Total"/>
+                                    <field name="unit_cost" optional="show"/>
+                                    <field name="cost_share" optional="show"/>
+                                    <field name="move_value" optional="hide"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer" name="cost_control">
+                                <field name="expected_value" string="Value of the Disassembled Product"/>
+                                <field name="lines_value" string="Allocated to Components"/>
+                                <field name="value_difference" string="Difference (must be 0)"
+                                       decoration-danger="value_difference != 0"
+                                       decoration-success="value_difference == 0"
+                                       invisible="state != 'draft'"/>
+                                <field name="valuation_gap" string="Valuation Gap (must be 0)"
+                                       decoration-danger="valuation_gap != 0"
+                                       invisible="state not in ('done', 'reversed')"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="stock_move_view_list_disassembly" model="ir.ui.view">
+        <field name="name">stock.move.list.disassembly</field>
+        <field name="model">stock.move</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-muted="state == 'cancel'">
+                <field name="date"/>
+                <field name="reference"/>
+                <field name="disassembly_role"/>
+                <field name="product_id"/>
+                <field name="location_id" string="From"/>
+                <field name="location_dest_id" string="To"/>
+                <field name="quantity"/>
+                <field name="uom_id" string="Unit"/>
+                <field name="value" sum="Total"/>
+                <field name="company_currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="stock_disassembly_view_search" model="ir.ui.view">
+        <field name="name">stock.disassembly.search</field>
+        <field name="model">stock.disassembly</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="location_dest_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="reversed" string="Reversed" domain="[('state', '=', 'reversed')]"/>
+                <separator/>
+                <filter name="gap" string="Valuation Gap" domain="[('valuation_gap', '!=', 0)]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="stock_disassembly_action" model="ir.actions.act_window">
+        <field name="name">Disassembly</field>
+        <field name="res_model">stock.disassembly</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a disassembly</p>
+            <p>Take a product out of stock and receive its components with the cost transferred exactly.</p>
+        </field>
+    </record>
+
+    <menuitem id="stock_disassembly_menu" name="Disassembly"
+              parent="stock.menu_stock_adjustments" action="stock_disassembly_action" sequence="20"
+              groups="stock.group_stock_user"/>
+</odoo>
